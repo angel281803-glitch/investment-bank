@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Investment Bank</title>
+
+  <meta name="theme-color" content="#0b4fa3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Investment Bank" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    /*
+      EDUCATIONAL UI PROTOTYPE ONLY.
+      Fictional mobile banking dashboard for learning/design purposes.
+      Not affiliated with Chase or any real bank/payment company.
+      All balances, names, accounts, cards, merchants, and transactions are fictional.
+      No real login, authentication, transfers, payment requests, or banking connections occur.
+    */
+
+    :root{
+      --blue:#0b4fa3;
+      --blue-dark:#073c83;
+      --blue-soft:#eaf2ff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --bg:#f4f6f9;
+      --white:#ffffff;
+      --green:#137a45;
+      --red:#c8333a;
+      --shadow:0 8px 22px rgba(18,30,54,.10);
+      --radius:14px;
+      --navH:74px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding-bottom:var(--navH);
+    }
+
+    button,input,select{font:inherit}
+    button{cursor:pointer;border:0;background:none;color:inherit}
+
+    .phone{
+      max-width:460px;
+      margin:0 auto;
+      min-height:100vh;
+      background:var(--bg);
+      position:relative;
+    }
+
+    .statusbar{
+      height:34px;
+      background:var(--blue);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 15px;
+      font-size:.78rem;
+      font-weight:750;
+      letter-spacing:.01em;
+    }
+
+    .status-icons{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      opacity:.95;
+    }
+
+    .battery{
+      width:24px;
+      height:12px;
+      border:1.8px solid white;
+      border-radius:4px;
+      position:relative;
+      display:inline-block;
+    }
+
+    .battery:before{
+      content:"";
+      position:absolute;
+      right:-4px;
+      top:3px;
+      width:2px;
+      height:5px;
+      background:white;
+      border-radius:1px;
+    }
+
+    .battery:after{
+      content:"";
+      position:absolute;
+      left:2px;
+      top:2px;
+      height:6px;
+      width:15px;
+      background:white;
+      border-radius:2px;
+    }
+
+    .top{
+      background:var(--blue);
+      color:white;
+      padding:8px 16px 14px;
+      position:sticky;
+      top:0;
+      z-index:20;
+      box-shadow:0 3px 12px rgba(0,0,0,.13);
+    }
+
+    .top-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .logo{
+      width:36px;
+      height:36px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      background:white;
+      color:var(--blue);
+      font-weight:900;
+      letter-spacing:-.05em;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
+    }
+
+    .brand-text{
+      min-width:0;
+      line-height:1.05;
+    }
+
+    .brand-text strong{
+      display:block;
+      font-size:1.08rem;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .brand-text span{
+      display:block;
+      font-size:.78rem;
+      opacity:.82;
+      margin-top:3px;
+    }
+
+    .round-btn{
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:rgba(255,255,255,.14);
+      font-size:1.05rem;
+    }
+
+    .page{
+      display:none;
+      animation:fade .18s ease;
+      padding:14px 12px 18px;
+    }
+
+    .page.active{display:block}
+
+    @keyframes fade{
+      from{opacity:0;transform:translateY(4px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .welcome{
+      padding:16px 4px 6px;
+    }
+
+    .welcome h1{
+      margin:0;
+      font-size:1.55rem;
+      letter-spacing:-.035em;
+      font-weight:760;
+    }
+
+    .welcome p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:.88rem;
+    }
+
+    .balance-card{
+      background:var(--white);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid var(--line);
+      overflow:hidden;
+      margin-top:12px;
+    }
+
+    .balance-head{
+      background:var(--blue);
+      color:white;
+      padding:13px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+
+    .balance-body{
+      padding:18px 16px;
+    }
+
+    .small-label{
+      color:var(--muted);
+      font-size:.82rem;
+      font-weight:650;
+    }
+
+    .total{
+      margin-top:5px;
+      font-size:2.35rem;
+      letter-spacing:-.06em;
+      font-weight:760;
+    }
+
+    .quick-row{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .quick{
+      background:var(--white);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      min-height:74px;
+      display:grid;
+      place-items:center;
+      gap:6px;
+      color:var(--blue);
+      font-weight:700;
+      box-shadow:0 4px 14px rgba(18,30,54,.06);
+      transition:.16s ease;
+    }
+
+    .quick:hover{
+      transform:translateY(-1px);
+      box-shadow:var(--shadow);
+    }
+
+    .quick .ico{font-size:1.28rem}
+
+    .section{
+      margin-top:16px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 4px 8px;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size:1.05rem;
+      letter-spacing:-.02em;
+    }
+
+    .section-title button,
+    .linkish{
+      color:var(--blue);
+      font-weight:700;
+      font-size:.84rem;
+    }
+
+    .list-card{
+      background:white;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .acct{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:15px 14px;
+      border-bottom:1px solid var(--line);
+      transition:background .15s ease;
+    }
+
+    .acct:last-child{border-bottom:0}
+    .acct:hover{background:#f9fbfe}
+
+    .acct-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .acct-icon{
+      width:40px;
+      height:40px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      background:var(--blue-soft);
+      color:var(--blue);
+      font-weight:800;
+      flex:0 0 auto;
+    }
+
+    .acct-name{
+      font-weight:750;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:205px;
+    }
+
+    .acct-sub{
+      color:var(--muted);
+      font-size:.77rem;
+      margin-top:2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:220px;
+    }
+
+    .acct-money{
+      text-align:right;
+      font-weight:760;
+      white-space:nowrap;
+    }
+
+    .acct-money span{
+      display:block;
+      color:var(--muted);
+      font-size:.72rem;
+      font-weight:600;
+      margin-top:2px;
+    }
+
+    .search-wrap{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:11px 13px;
+      box-shadow:0 4px 14px rgba(18,30,54,.05);
+      margin-bottom:10px;
+    }
+
+    .search-wrap input{
+      border:0;
+      outline:0;
+      background:transparent;
+      flex:1;
+      min-width:0;
+    }
+
+    .filters{
+      display:flex;
+      gap:8px;
+      overflow:auto;
+      padding:0 0 10px;
+      scrollbar-width:none;
+    }
+    .filters::-webkit-scrollbar{display:none}
+
+    .chip-btn{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:white;
+      color:var(--muted);
+      white-space:nowrap;
+      font-weight:700;
+      font-size:.82rem;
+    }
+
+    .chip-btn.active{
+      background:var(--blue);
+      border-color:var(--blue);
+      color:white;
+    }
+
+    .tx-list{
+      display:grid;
+      gap:8px;
+      max-height:630px;
+      overflow:auto;
+      padding-bottom:4px;
+    }
+
+    .tx{
+      display:grid;
+      grid-template-columns:42px 1fr auto;
+      align-items:center;
+      gap:11px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:13px;
+      padding:12px;
+      box-shadow:0 3px 10px rgba(18,30,54,.04);
+    }
+
+    .tx-icon{
+      width:40px;
+      height:40px;
+      border-radius:11px;
+      display:grid;
+      place-items:center;
+      background:#edf3fb;
+      color:var(--blue);
+      font-weight:750;
+    }
+
+    .tx-name{
+      font-weight:730;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .tx-meta{
+      color:var(--muted);
+      font-size:.75rem;
+      margin-top:2px;
+    }
+
+    .tx-amt{
+      font-weight:760;
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .credit{color:var(--green)}
+    .debit{color:var(--text)}
+    .pending{color:#9b6a00}
+
+    .analytics{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .stat{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:0 4px 14px rgba(18,30,54,.06);
+    }
+
+    .stat-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      color:var(--muted);
+      font-size:.78rem;
+      font-weight:700;
+    }
+
+    .stat-num{
+      margin-top:5px;
+      font-size:1.35rem;
+      font-weight:780;
+      letter-spacing:-.03em;
+    }
+
+    .bar{
+      margin-top:10px;
+      height:7px;
+      border-radius:20px;
+      background:#eef2f7;
+      overflow:hidden;
+    }
+
+    .bar span{
+      display:block;
+      height:100%;
+      border-radius:20px;
+      background:var(--blue);
+      width:var(--w);
+    }
+
+    .card-visual{
+      background:linear-gradient(135deg,#062f6e,#0b4fa3 70%,#4d8ee8);
+      color:white;
+      min-height:210px;
+      border-radius:20px;
+      padding:20px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .card-visual:after{
+      content:"";
+      position:absolute;
+      width:175px;
+      height:175px;
+      border-radius:50%;
+      background:rgba(255,255,255,.10);
+      right:-62px;
+      top:-54px;
+    }
+
+    .card-chip{
+      width:43px;
+      height:32px;
+      border-radius:8px;
+      background:linear-gradient(135deg,#d8c486,#fff1ad);
+      margin-bottom:36px;
+    }
+
+    .card-num{
+      font-weight:750;
+      letter-spacing:.14em;
+      font-size:1.08rem;
+      position:relative;
+      z-index:1;
+    }
+
+    .card-bottom{
+      position:absolute;
+      left:20px;
+      right:20px;
+      bottom:18px;
+      display:flex;
+      justify-content:space-between;
+      font-size:.76rem;
+      opacity:.9;
+      font-weight:700;
+    }
+
+    .toggle-card{
+      margin-top:12px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      box-shadow:0 4px 14px rgba(18,30,54,.05);
+    }
+
+    .switch{
+      width:52px;
+      height:30px;
+      position:relative;
+      flex:0 0 auto;
+    }
+
+    .switch input{display:none}
+
+    .slider{
+      position:absolute;
+      inset:0;
+      background:#d1d5db;
+      border-radius:999px;
+      transition:.18s;
+    }
+
+    .slider:before{
+      content:"";
+      position:absolute;
+      width:24px;
+      height:24px;
+      left:3px;
+      top:3px;
+      background:white;
+      border-radius:50%;
+      box-shadow:0 2px 8px rgba(0,0,0,.25);
+      transition:.18s;
+    }
+
+    .switch input:checked + .slider{background:var(--blue)}
+    .switch input:checked + .slider:before{transform:translateX(22px)}
+
+    .form-card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:15px;
+      box-shadow:var(--shadow);
+      display:grid;
+      gap:13px;
+    }
+
+    .field{display:grid;gap:7px}
+
+    .field label{
+      color:var(--muted);
+      font-size:.78rem;
+      font-weight:700;
+    }
+
+    .field input,.field select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      outline:0;
+      background:white;
+    }
+
+    .field input:focus,.field select:focus{
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(11,79,163,.12);
+    }
+
+    .amount-box{
+      display:flex;
+      align-items:center;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:0 12px;
+      background:white;
+    }
+
+    .amount-box span{
+      font-size:2rem;
+      font-weight:700;
+      color:var(--muted);
+    }
+
+    .amount-box input{
+      border:0;
+      box-shadow:none;
+      font-size:2rem;
+      font-weight:750;
+      letter-spacing:-.04em;
+      padding:13px 6px;
+    }
+
+    .btn-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .main-btn{
+      background:var(--blue);
+      color:white;
+      border-radius:12px;
+      padding:13px;
+      font-weight:780;
+      box-shadow:0 8px 16px rgba(11,79,163,.22);
+    }
+
+    .outline-btn{
+      border:1px solid var(--blue);
+      color:var(--blue);
+      border-radius:12px;
+      padding:13px;
+      font-weight:780;
+      background:white;
+    }
+
+    .profile-card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .profile-top{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:16px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .avatar{
+      width:54px;
+      height:54px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:var(--blue);
+      color:white;
+      font-weight:850;
+      font-size:1.1rem;
+    }
+
+    .setting{
+      padding:14px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .setting:last-child{border-bottom:0}
+
+    .bottom-nav{
+      position:fixed;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(460px,100%);
+      height:var(--navH);
+      background:white;
+      border-top:1px solid var(--line);
+      display:grid;
+      grid-template-columns:repeat(6,1fr);
+      z-index:40;
+      box-shadow:0 -4px 18px rgba(18,30,54,.08);
+    }
+
+    .nav{
+      display:grid;
+      place-items:center;
+      gap:2px;
+      color:#6b7280;
+      font-size:.64rem;
+      font-weight:720;
+      padding:7px 0 8px;
+    }
+
+    .nav span:first-child{
+      font-size:1.18rem;
+      line-height:1;
+    }
+
+    .nav.active{
+      color:var(--blue);
+      background:#f1f6ff;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:86px;
+      transform:translateX(-50%) translateY(20px);
+      width:min(420px,92vw);
+      background:#1f2937;
+      color:white;
+      padding:13px 15px;
+      border-radius:12px;
+      text-align:center;
+      font-weight:650;
+      font-size:.88rem;
+      opacity:0;
+      pointer-events:none;
+      transition:.2s ease;
+      z-index:100;
+      box-shadow:var(--shadow);
+    }
+
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    @media(min-width:760px){
+      body{padding:28px 0}
+      .phone{
+        border-radius:28px;
+        overflow:hidden;
+        box-shadow:0 24px 70px rgba(0,0,0,.20);
+        min-height:860px;
+      }
+      .bottom-nav{
+        bottom:28px;
+        border-radius:0 0 28px 28px;
+      }
+      .analytics{grid-template-columns:repeat(3,1fr)}
+      .page{padding:16px 16px 22px}
+    }
+
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      body{padding:0}
+      .phone{max-width:none; width:100%; min-height:100vh; border-radius:0; box-shadow:none}
+      .bottom-nav{bottom:0; width:100%; max-width:none; border-radius:0}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <main class="phone">
+    <div class="statusbar">
+      <span id="deviceTime">--:--</span>
+      <div class="status-icons">
+        <span>5G</span>
+        <span>▰▰▰</span>
+        <span class="battery" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <header class="top">
+      <div class="top-row">
+        <div class="brand">
+          <div class="logo">C</div>
+          <div class="brand-text">
+            <strong>Investment Bank</strong>
+            <span>Angel Gil</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="round-btn" id="hideBtn" title="Hide balances">◐</button>
+          <button class="round-btn" id="bellBtn" title="Alerts">○</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="home" class="page active">
+      <div class="welcome">
+        <h1>Welcome back, Angel Gil</h1>
+        <p>Here’s a quick look at your money.</p>
+      </div>
+
+      <div class="balance-card">
+        <div class="balance-head">
+          <span>Total available</span>
+          <span>⌄</span>
+        </div>
+        <div class="balance-body">
+          <div class="small-label">Available balance</div>
+          <div class="total money" data-value="$8,742.36">$8,742.36</div>
+          <div class="quick-row">
+            <button class="quick go" data-page="transfers"><span class="ico">↗</span><span>Send</span></button>
+            <button class="quick go" data-page="transfers"><span class="ico">↙</span><span>Request</span></button>
+            <button class="quick go" data-page="activity"><span class="ico">⌕</span><span>Activity</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <h2>Accounts</h2>
+          <button class="go" data-page="accounts">See all</button>
+        </div>
+        <div class="list-card">
+          <div class="acct">
+            <div class="acct-left">
+              <div class="acct-icon">▣</div>
+              <div>
+                <div class="acct-name">TOTAL CHECKING</div>
+                <div class="acct-sub">Investment Bank • 4821</div>
+              </div>
+            </div>
+            <div class="acct-money money" data-value="$3,428.16">$3,428.16<span>Available</span></div>
+          </div>
+          <div class="acct">
+            <div class="acct-left">
+              <div class="acct-icon">◇</div>
+              <div>
+                <div class="acct-name">HIGH SCHOOL SAVINGS</div>
+                <div class="acct-sub">Investment Bank • 9074</div>
+              </div>
+            </div>
+            <div class="acct-money money" data-value="$4,891.02">$4,891.02<span>Available</span></div>
+          </div>
+          <div class="acct">
+            <div class="acct-left">
+              <div class="acct-icon">●</div>
+              <div>
+                <div class="acct-name">CASH BALANCE</div>
+                <div class="acct-sub">Investment Pay • 1160</div>
+              </div>
+            </div>
+            <div class="acct-money money" data-value="$423.18">$423.18<span>Available</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <h2>Recent transactions</h2>
+          <button class="go" data-page="activity">View all</button>
+        </div>
+        <div class="tx-list" id="recentList"></div>
+      </div>
+    </section>
+
+    <section id="accounts" class="page">
+      <div class="welcome">
+        <h1>Accounts</h1>
+        <p>Balances connected to Angel Gil’s profile.</p>
+      </div>
+
+      <div class="list-card">
+        <div class="acct">
+          <div class="acct-left"><div class="acct-icon">▣</div><div><div class="acct-name">TOTAL CHECKING</div><div class="acct-sub">Investment Bank • 4821</div></div></div>
+          <div class="acct-money money" data-value="$3,428.16">$3,428.16<span>Available</span></div>
+        </div>
+        <div class="acct">
+          <div class="acct-left"><div class="acct-icon">◇</div><div><div class="acct-name">HIGH SCHOOL SAVINGS</div><div class="acct-sub">Investment Bank • 9074</div></div></div>
+          <div class="acct-money money" data-value="$4,891.02">$4,891.02<span>Available</span></div>
+        </div>
+        <div class="acct">
+          <div class="acct-left"><div class="acct-icon">●</div><div><div class="acct-name">CASH BALANCE</div><div class="acct-sub">Investment Pay • 1160</div></div></div>
+          <div class="acct-money money" data-value="$423.18">$423.18<span>Available</span></div>
+        </div>
+        <div class="acct">
+          <div class="acct-left"><div class="acct-icon">✦</div><div><div class="acct-name">REWARDS BALANCE</div><div class="acct-sub">Investment Freedom Card • 2298</div></div></div>
+          <div class="acct-money money" data-value="$78.44">$78.44<span>Rewards</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h2>Spending insights</h2><span class="linkish">June</span></div>
+        <div class="analytics">
+          <div class="stat"><div class="stat-top"><span>Food</span><span>$384</span></div><div class="stat-num">32%</div><div class="bar"><span style="--w:32%"></span></div></div>
+          <div class="stat"><div class="stat-top"><span>Transport</span><span>$219</span></div><div class="stat-num">18%</div><div class="bar"><span style="--w:18%"></span></div></div>
+          <div class="stat"><div class="stat-top"><span>Shopping</span><span>$504</span></div><div class="stat-num">42%</div><div class="bar"><span style="--w:42%"></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="activity" class="page">
+      <div class="welcome">
+        <h1>Activity</h1>
+        <p id="countText">Transactions</p>
+      </div>
+
+      <div class="search-wrap">
+        <span>⌕</span>
+        <input id="search" type="search" placeholder="Search transactions">
+      </div>
+
+      <div class="filters">
+        <button class="chip-btn active" data-filter="all">All</button>
+        <button class="chip-btn" data-filter="food">Food</button>
+        <button class="chip-btn" data-filter="income">Income</button>
+        <button class="chip-btn" data-filter="transfer">Transfers</button>
+        <button class="chip-btn" data-filter="shopping">Shopping</button>
+        <button class="chip-btn" data-filter="pending">Pending</button>
+      </div>
+
+      <div class="tx-list" id="txList"></div>
+    </section>
+
+    <section id="cards" class="page">
+      <div class="welcome">
+        <h1>Cards</h1>
+        <p id="cardStatus">Card is active</p>
+      </div>
+
+      <div class="card-visual" id="cardVisual">
+        <div class="card-chip"></div>
+        <div class="card-num">••••  ••••  ••••  2298</div>
+        <div class="card-bottom">
+          <div>CARDHOLDER<br>ANGEL GIL</div>
+          <div>VALID<br>08/31</div>
+        </div>
+      </div>
+
+      <div class="toggle-card">
+        <div>
+          <div class="acct-name">Lock card</div>
+          <div class="acct-sub">Blocks new card purchases inside this UI.</div>
+        </div>
+        <label class="switch">
+          <input id="lockToggle" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div>
+          <div class="acct-name">Online purchases</div>
+          <div class="acct-sub">Allow online card use.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h2>Card details</h2><span class="linkish">Manage</span></div>
+        <div class="list-card">
+          <div class="acct"><div class="acct-left"><div class="acct-icon">✓</div><div><div class="acct-name">Security check</div><div class="acct-sub">Alerts and lock enabled</div></div></div><div class="acct-money">96%</div></div>
+          <div class="acct"><div class="acct-left"><div class="acct-icon">↻</div><div><div class="acct-name">Recurring charges</div><div class="acct-sub">Streamly, CloudBox, StudyPlus</div></div></div><div class="acct-money">$46.97</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="transfers" class="page">
+      <div class="welcome">
+        <h1>Pay & transfer</h1>
+        <p>Move money between saved accounts.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="field">
+          <label>Amount</label>
+          <div class="amount-box">
+            <span>$</span>
+            <input id="amount" inputmode="decimal" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>From</label>
+          <select>
+            <option>TOTAL CHECKING • 4821</option>
+            <option>HIGH SCHOOL SAVINGS • 9074</option>
+            <option>CASH BALANCE • 1160</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>To</label>
+          <select>
+            <option>Meka J. • Investment Pay</option>
+            <option>Jordan R. • Investment Pay</option>
+            <option>My Savings • 9074</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Memo</label>
+          <input placeholder="Add a note">
+        </div>
+
+        <div class="btn-row">
+          <button class="main-btn fake">Send</button>
+          <button class="outline-btn fake">Request</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="welcome">
+        <h1>Profile</h1>
+        <p>Account settings and preferences.</p>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="avatar">AG</div>
+          <div>
+            <div class="acct-name">Angel Gil</div>
+            <div class="acct-sub">Investment Bank member</div>
+          </div>
+        </div>
+        <div class="setting"><div><div class="acct-name">Alerts</div><div class="acct-sub">Push notifications enabled</div></div><span>›</span></div>
+        <div class="setting"><div><div class="acct-name">Security</div><div class="acct-sub">Passkey and card lock</div></div><span>›</span></div>
+        <div class="setting"><div><div class="acct-name">Linked accounts</div><div class="acct-sub">Investment Bank and Investment Pay</div></div><span>›</span></div>
+        <div class="setting"><div><div class="acct-name">Statements</div><div class="acct-sub">Monthly documents</div></div><span>›</span></div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav active" data-page="home"><span>⌂</span><span>Home</span></button>
+      <button class="nav" data-page="accounts"><span>▣</span><span>Accounts</span></button>
+      <button class="nav" data-page="activity"><span>⇅</span><span>Activity</span></button>
+      <button class="nav" data-page="cards"><span>▤</span><span>Cards</span></button>
+      <button class="nav" data-page="transfers"><span>↗</span><span>Pay</span></button>
+      <button class="nav" data-page="profile"><span>☻</span><span>Profile</span></button>
+    </nav>
+  </main>
+
+  <script>
+    /*
+      Local UI script only.
+      No real banking, transfer, payment, request, or account connection happens here.
+    */
+
+    const transactions = [
+      {icon:"☕",name:"Bayside Coffee Bar",meta:"Jun 27 • Food • TOTAL CHECKING",amt:"-$6.84",cat:"food",type:"debit"},
+      {icon:"↙",name:"Payment from Meka J.",meta:"Jun 26 • Transfer • CASH BALANCE",amt:"+$20.00",cat:"transfer",type:"credit"},
+      {icon:"◌",name:"Streamly Monthly",meta:"Jun 26 • Shopping • Card 2298",amt:"-$12.99",cat:"shopping",type:"debit"},
+      {icon:"…",name:"Tedious Market",meta:"Jun 25 • Pending • Card 2298",amt:"-$18.24",cat:"pending",type:"pending"},
+      {icon:"🍔",name:"Corner Grill",meta:"Jun 24 • Food • TOTAL CHECKING",amt:"-$14.62",cat:"food",type:"debit"},
+      {icon:"↗",name:"Payment to Jayden R.",meta:"Jun 24 • Transfer • CASH BALANCE",amt:"-$35.00",cat:"transfer",type:"debit"},
+      {icon:"↓",name:"Weekend Job Deposit",meta:"Jun 23 • Income • TOTAL CHECKING",amt:"+$186.50",cat:"income",type:"credit"},
+      {icon:"🛒",name:"North Ave Market",meta:"Jun 22 • Food • Card 2298",amt:"-$42.18",cat:"food",type:"debit"},
+      {icon:"🎧",name:"SoundCloudBox",meta:"Jun 21 • Shopping • Card 2298",amt:"-$9.99",cat:"shopping",type:"debit"},
+      {icon:"🚇",name:"MetroLine Reload",meta:"Jun 21 • Transport • CASH BALANCE",amt:"-$25.00",cat:"shopping",type:"debit"},
+      {icon:"↙",name:"Request paid by Alina V.",meta:"Jun 20 • Transfer • CASH BALANCE",amt:"+$17.00",cat:"transfer",type:"credit"},
+      {icon:"👟",name:"Lakeshore Athletics",meta:"Jun 19 • Shopping • Card 2298",amt:"-$74.31",cat:"shopping",type:"debit"},
+      {icon:"🍕",name:"Park Slice Pizza",meta:"Jun 18 • Food • TOTAL CHECKING",amt:"-$11.40",cat:"food",type:"debit"},
+      {icon:"⬢",name:"Roundtree Mobile",meta:"Jun 17 • Phone • TOTAL CHECKING",amt:"-$39.00",cat:"shopping",type:"debit"},
+      {icon:"↓",name:"Refund: StudyPlus",meta:"Jun 16 • Income • Card 2298",amt:"+$8.99",cat:"income",type:"credit"},
+      {icon:"🧃",name:"Campus Deli",meta:"Jun 16 • Food • Card 2298",amt:"-$8.55",cat:"food",type:"debit"},
+      {icon:"↗",name:"Payment to Marcus D.",meta:"Jun 15 • Transfer • CASH BALANCE",amt:"-$12.00",cat:"transfer",type:"debit"},
+      {icon:"🛍",name:"Urban Rack",meta:"Jun 14 • Shopping • Card 2298",amt:"-$58.77",cat:"shopping",type:"debit"},
+      {icon:"☁",name:"CloudBox Storage",meta:"Jun 13 • Shopping • TOTAL CHECKING",amt:"-$3.99",cat:"shopping",type:"debit"},
+      {icon:"🍜",name:"Hana Noodle House",meta:"Jun 12 • Food • TOTAL CHECKING",amt:"-$16.25",cat:"food",type:"debit"},
+      {icon:"↓",name:"Tutoring Payout",meta:"Jun 11 • Income • TOTAL CHECKING",amt:"+$75.00",cat:"income",type:"credit"},
+      {icon:"…",name:"Arcade Point",meta:"Jun 10 • Pending • Card 2298",amt:"-$22.10",cat:"pending",type:"pending"},
+      {icon:"↙",name:"Transfer from Luis M.",meta:"Jun 9 • Transfer • CASH BALANCE",amt:"+$28.00",cat:"transfer",type:"credit"},
+      {icon:"🍪",name:"Sweet Alley Bakery",meta:"Jun 8 • Food • Card 2298",amt:"-$7.96",cat:"food",type:"debit"}
+    ];
+
+    const pages = document.querySelectorAll(".page");
+    const navs = document.querySelectorAll(".nav");
+    const goBtns = document.querySelectorAll(".go");
+    const txList = document.getElementById("txList");
+    const recentList = document.getElementById("recentList");
+    const search = document.getElementById("search");
+    const countText = document.getElementById("countText");
+    const chips = document.querySelectorAll("[data-filter]");
+    const toast = document.getElementById("toast");
+    const moneyEls = document.querySelectorAll(".money");
+    const lockToggle = document.getElementById("lockToggle");
+    const cardStatus = document.getElementById("cardStatus");
+    const cardVisual = document.getElementById("cardVisual");
+    const deviceTime = document.getElementById("deviceTime");
+
+    let filter = "all";
+    let hidden = false;
+
+    function updateDeviceTime(){
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const twelve = hours % 12 || 12;
+      deviceTime.textContent = `${twelve}:${minutes}`;
+    }
+
+    updateDeviceTime();
+    setInterval(updateDeviceTime, 15000);
+
+    function pageTo(id){
+      pages.forEach(p=>p.classList.toggle("active",p.id===id));
+      navs.forEach(n=>n.classList.toggle("active",n.dataset.page===id));
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    navs.forEach(n=>n.addEventListener("click",()=>pageTo(n.dataset.page)));
+    goBtns.forEach(b=>b.addEventListener("click",()=>pageTo(b.dataset.page)));
+
+    function txMarkup(list){
+      return list.map(t=>`
+        <div class="tx">
+          <div class="tx-icon">${t.icon}</div>
+          <div>
+            <div class="tx-name">${t.name}</div>
+            <div class="tx-meta">${t.meta}</div>
+          </div>
+          <div class="tx-amt ${t.type}">${t.amt}</div>
+        </div>
+      `).join("");
+    }
+
+    function render(){
+      const q = search.value.toLowerCase().trim();
+      const list = transactions.filter(t=>{
+        const matchFilter = filter==="all" || t.cat===filter;
+        const text = `${t.name} ${t.meta} ${t.amt} ${t.cat}`.toLowerCase();
+        return matchFilter && text.includes(q);
+      });
+      txList.innerHTML = txMarkup(list);
+      countText.textContent = `${list.length} transaction${list.length===1?"":"s"} found`;
+    }
+
+    chips.forEach(c=>{
+      c.addEventListener("click",()=>{
+        filter = c.dataset.filter;
+        chips.forEach(x=>x.classList.toggle("active",x===c));
+        render();
+      });
+    });
+
+    search.addEventListener("input",render);
+
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.t);
+      window.t = setTimeout(()=>toast.classList.remove("show"),2400);
+    }
+
+    document.getElementById("hideBtn").addEventListener("click",()=>{
+      hidden = !hidden;
+      moneyEls.forEach(el=>{
+        el.childNodes[0].textContent = hidden ? "••••••" : el.dataset.value;
+      });
+      showToast(hidden ? "Balances hidden." : "Balances shown.");
+    });
+
+    document.getElementById("bellBtn").addEventListener("click",()=>{
+      showToast("No alerts are connected.");
+    });
+
+    document.querySelectorAll(".fake").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const amount = document.getElementById("amount").value || "0.00";
+        showToast(`${btn.textContent} $${amount} is not connected to real payments.`);
+      });
+    });
+
+    lockToggle.addEventListener("change",()=>{
+      const locked = lockToggle.checked;
+      cardStatus.textContent = locked ? "Card is locked" : "Card is active";
+      cardVisual.style.filter = locked ? "grayscale(.8) brightness(.82)" : "none";
+      showToast(locked ? "Card locked on screen." : "Card unlocked on screen.");
+    });
+
+    recentList.innerHTML = txMarkup(transactions.slice(0,6));
+    render();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+
+</body>
+</html>
